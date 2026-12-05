@@ -58,6 +58,8 @@ async def _more_threads():
 @app.on_event("startup")
 def _startup():
     db.init()
+    if config.MODELS_DIR != config.DATA_DIR / "models" and (config.DATA_DIR / "models").exists():
+        shutil.rmtree(config.DATA_DIR / "models", ignore_errors=True)
     for f in (config.TMP_DIR / "uploads").glob("*"):      # uploads cut short by a restart
         try:
             f.unlink()
