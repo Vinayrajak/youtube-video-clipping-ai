@@ -107,11 +107,11 @@ _by_user: dict = {}                       # user -> {job id: job}: listing one p
 _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
-DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
+DEFAULTS = {"max_clips": 10, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
             "range_start": None, "range_end": None, "captions": True}
 
 
-LIMITS = {"max_clips": (1, 20), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
+LIMITS = {"max_clips": (1, 50), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
 
 
 def clean_options(options) -> dict:
@@ -170,6 +170,8 @@ def save(job):
     ctx.bump(job.get("user"))
     with _lock:
         d = Path(job["dir"])
+        if not d.is_absolute():
+            d = (config.ROOT / d).resolve()
         for _ in range(5):
             try:
                 text = json.dumps(job, indent=1)
@@ -372,6 +374,8 @@ def request_render(jid, cid, changes: dict):
 
 def render_one(job, clip, words):
     d = Path(job["dir"])
+    if not d.is_absolute():
+        d = (config.ROOT / d).resolve()
     clip["status"] = "rendering"
     save(job)
     try:
@@ -379,6 +383,13 @@ def render_one(job, clip, words):
             _piece_again(job, clip)
         off = clip.get("src_offset", 0.0)
         src = Path(clip["src"]) if clip.get("src") else Path(job["source_path"])
+        if not src.is_absolute():
+            src = (config.ROOT / src).resolve()
+        else:
+            src = src.resolve()
+        d = Path(job["dir"])
+        if not d.is_absolute():
+            d = (config.ROOT / d).resolve()
         if not clip.get("src"):
             clip["end"] = min(clip["end"], job["duration"])
         local = dict(clip, start=clip["start"] - off, end=clip["end"] - off, hook=roman.to_roman(clip.get("hook") or ""))
@@ -475,6 +486,8 @@ def _piece_again(job, clip):
     if src.get("type") != "url" or not src.get("url"):
         raise RuntimeError("The original video is no longer here, so this clip can't be made again. Add the video again.")
     d = Path(job["dir"])
+    if not d.is_absolute():
+        d = (config.ROOT / d).resolve()
     want = max(0.0, clip["start"] - PAD)
     until = clip["end"] + PAD if not job.get("duration") else min(job["duration"], clip["end"] + PAD)
     try:
@@ -483,7 +496,7 @@ def _piece_again(job, clip):
         meta = media.probe(piece)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(f"Could not fetch this part of the video: {safe.friendly(e, 250)}") from e
-    clip.update(src=str(piece), src_offset=round(want, 2), src_end=round(want + meta["duration"], 2))
+    clip.update(src=str(Path(piece).resolve()), src_offset=round(want, 2), src_end=round(want + meta["duration"], 2))
     clip["end"] = min(clip["end"], clip["src_end"])
     job.setdefault("width", meta["width"])
     job.setdefault("height", meta["height"])
@@ -492,6 +505,8 @@ def _piece_again(job, clip):
 def _fetch_piece(job, clip, full_audio):
     """Long videos: download just this clip's stretch and pin down exactly where it starts."""
     d = Path(job["dir"])
+    if not d.is_absolute():
+        d = (config.ROOT / d).resolve()
     o = job["options"]
     try:
         want = max(0.0, clip["start"] - PAD)
@@ -503,7 +518,7 @@ def _fetch_piece(job, clip, full_audio):
         wav.unlink(missing_ok=True)
         meta = media.probe(piece)
         off = media.find_offset(full_audio, part, want)
-        clip.update(src=str(piece), src_offset=round(off, 2), src_end=round(off + meta["duration"], 2))
+        clip.update(src=str(Path(piece).resolve()), src_offset=round(off, 2), src_end=round(off + meta["duration"], 2))
         clip["start"], clip["end"] = max(clip["start"], clip["src_offset"]), min(clip["end"], clip["src_end"])
         job.setdefault("width", meta["width"])
         job.setdefault("height", meta["height"])
@@ -547,6 +562,8 @@ def _run_job(job):
     import math
     from concurrent.futures import ThreadPoolExecutor
     d = Path(job["dir"])
+    if not d.is_absolute():
+        d = (config.ROOT / d).resolve()
     o = job["options"]
     src = job["source"]
     # Which game this is: what the creator set, or what the title says. It decides the extra rules the AI

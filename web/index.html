@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PeakCut</title>
+<title>AutoClip AI · Viral Video Studio</title>
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -812,12 +812,267 @@ dialog[open]{animation:fadein .16s ease}
   .set-sec h2{font-size:16px}
   .ai-big{font-size:24px}
 }
+
+/* ==================== CYBER CREATOR DARK THEME OVERRIDE ==================== */
+:root {
+  --brand: #8B5CF6;
+  --brand-press: #7C3AED;
+  --brand-ink: #FFFFFF;
+  --brand-soft: rgba(139, 92, 246, 0.18);
+  --brand-line: rgba(139, 92, 246, 0.4);
+  --brand-deep: #A78BFA;
+  --frame: #0A0C14;
+  --frame-2: #121626;
+  --frame-line: rgba(255, 255, 255, 0.08);
+  --frame-text: #F8FAFC;
+  --frame-dim: #94A3B8;
+  --bg: #0D101D;
+  --muted: #15192C;
+  --line: #222744;
+  --line-2: #2B3356;
+  --text: #F8FAFC;
+  --dim: #94A3B8;
+  --faint: #64748B;
+  --good: #10B981;
+  --good-soft: rgba(16, 185, 129, 0.18);
+  --bad: #EF4444;
+  --bad-soft: rgba(239, 68, 68, 0.18);
+  --live: #F43F5E;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--frame);
+  color: var(--text);
+}
+
+main {
+  background: var(--bg);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.topbar {
+  background: var(--bg);
+}
+
+.composer, .composer.compact {
+  background: var(--muted);
+  border-color: var(--line-2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.composer:has(#url:focus) {
+  border-color: var(--brand);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+}
+
+.composer-input input, .composer-input input:focus {
+  color: #FFFFFF;
+}
+
+.composer.compact .chip, .chip {
+  background: var(--frame-2);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+}
+
+.composer.compact .ob, .ob {
+  background: var(--frame-2);
+  border: 1px solid var(--line);
+}
+
+.composer.compact .nstep, .nstep {
+  background: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.composer.compact .nstep .ctl button, .nstep .ctl button {
+  background: var(--frame-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.composer.compact .tile-o, .tile-o {
+  background: var(--muted);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.composer.compact .tile-o:hover, .tile-o:hover {
+  background: var(--line-2);
+}
+
+.composer.compact .tile-o[aria-pressed=true], .tile-o[aria-pressed=true] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-deep);
+}
+
+.composer.compact .seg, .seg {
+  background: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.seg button {
+  color: var(--dim);
+}
+
+.seg button[aria-pressed=true] {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+.composer.compact .range label, .range label {
+  background: var(--muted);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.card {
+  background: var(--muted);
+  border-color: var(--line);
+}
+
+.btn {
+  background: var(--frame-2);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.btn:hover {
+  background: var(--line-2);
+  border-color: var(--brand-deep);
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #8B5CF6, #6366F1);
+  border-color: #8B5CF6;
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+}
+
+.btn.primary:hover {
+  background: linear-gradient(135deg, #9D74FF, #7175FF);
+}
+
+:where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea) {
+  background: var(--muted);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+:where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):focus {
+  background: var(--muted);
+  border-color: var(--brand);
+}
+
+.clip {
+  background: var(--muted);
+  border-color: var(--line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.clip:hover {
+  border-color: var(--brand-line);
+  transform: translateY(-2px);
+}
+
+dialog {
+  background: var(--muted);
+  border-color: var(--line-2);
+  color: var(--text);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+}
+
+dialog::backdrop {
+  background: rgba(5, 7, 13, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.pop {
+  background: var(--frame-2);
+  border-color: var(--line-2);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+.pop.menu button:hover {
+  background: var(--muted);
+}
+
+.ntoast {
+  background: var(--frame-2);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.ai-home {
+  background: var(--muted);
+  border-color: var(--line);
+}
+
+.plan {
+  background: var(--muted);
+  border-color: var(--line);
+}
+
+.plan.on {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.appcard {
+  background: var(--muted);
+  border-color: var(--line);
+}
+
+.clip-presets-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.clip-preset-btn {
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--frame-2);
+  border: 1px solid var(--line-2);
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clip-preset-btn:hover {
+  background: var(--line-2);
+  color: #FFFFFF;
+}
+
+.clip-preset-btn.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232948;
+  border-radius: 999px;
+  border: 3px solid var(--bg);
+}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <aside class="side" aria-label="Sidebar">
-    <div class="side-head"><img class="logo" src="/brand/logo-light.svg" alt="PeakCut"><img class="mark" src="/brand/favicon.svg" alt="PeakCut">
+    <div class="side-head">
+      <div class="logo side-brand-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.15rem;letter-spacing:-0.03em;color:#fff;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#8B5CF6,#6366F1);color:#fff;font-size:16px;box-shadow:0 0 14px rgba(139,92,246,0.5);">⚡</span>
+        <span>AutoClip<span style="color:#8B5CF6">.AI</span></span>
+      </div>
+      <div class="mark side-brand-mark" style="font-size:22px;line-height:1;display:none;">⚡</div>
       <button class="icon-btn collapse" data-act="collapse" id="collapseBtn" aria-label="Collapse sidebar"></button></div>
     <nav class="nav" id="nav" aria-label="Main"></nav>
     <div class="side-foot" id="foot"></div>
@@ -938,21 +1193,21 @@ function startTour() {
   if (S.view !== "overview") go("overview");
   // sel: what the step points at.  side: it lives in the sidebar (opened for the step on phones).  dock: where the card sits on phones.
   const steps = [
-    {t: "Welcome to PeakCut", x: "Long videos and live streams go in, captioned vertical clips come out. Here is a quick look around.",
+    {t: "Welcome to AutoClip AI", x: "Long videos and live streams go in, captioned vertical viral clips come out. Fast, private and automated.",
      chips: [["link", "Paste a link"], ["scissors", "Get clips", 1], ["radio", "Live streams"], ["send", "Post them"]]},
-    {t: "Start with any video", x: "Paste a YouTube, Twitch or Kick link here, or upload a file. PeakCut finds the best moments and makes each one a short with captions.",
+    {t: "Start with any video", x: "Paste a YouTube, Twitch or Kick link here, or upload a file. AutoClip AI finds the best moments and makes each one a short with captions.",
      sel: "#addform", dock: "bottom", chips: [["link", "YouTube"], ["link", "Twitch"], ["link", "Kick"], ["up", "Upload", 1]]},
     {t: "Your day at a glance", x: "Home shows what is recording, how many clips were made and posted today, and what is waiting to go out.",
      sel: "#ov .tiles", dock: "bottom", chips: [["radio", "Recording"], ["scissors", "Clips today", 1], ["send", "Posted"], ["clock", "Waiting"]]},
     {t: "Every video in one place", x: "All videos lists everything you have processed. Open a video to see its clips, trim them, change the captions or download them.",
      sel: '#nav [data-v="library"]', side: 1, dock: "bottom", chips: [["film", "All videos", 1], ["play", "Preview"], ["sliders", "Edit"], ["down", "Download"]]},
-    {t: "Add the creators you clip", x: "Give each creator a workspace with their channels. PeakCut can record them when they go live and clip the highlights as they happen.",
+    {t: "Add the creators you clip", x: "Give each creator a workspace with their channels. AutoClip AI can record them when they go live and clip the highlights as they happen.",
      sel: '#nav [data-act="newcreator"]', side: 1, dock: "bottom", chips: [["plusc", "New creator", 1], ["radio", "Record live"], ["bolt", "Clip highlights"]]},
-    {t: "The AI picks the moments", x: "This shows which AI this server uses and how much it has worked today. Open it to see what the AI was used for.",
+    {t: "The AI picks the moments", x: "This shows which AI model is active and how much it has processed. Open it to see details.",
      sel: "#foot .ai-card", side: 1, dock: "top", chips: [["bolt", "AI", 1], ["chart", "See usage"]]},
-    {t: "Your account and alerts", x: "The bell tells you when clips are ready or a recording ends. Your name opens Settings, where you connect the accounts you post to.",
+    {t: "Your account and alerts", x: "The bell tells you when clips are ready or a recording ends. Your name opens Settings.",
      sel: "#foot .me", side: 1, dock: "top", chips: [["bell", "Notifications", 1], ["cog", "Settings"], ["plug", "Connect accounts"]]},
-    {t: "You're ready to clip", x: "Everything you make here is private to your account. Paste your first link and press Make clips.",
+    {t: "You're ready to clip", x: "Everything you make here is private. Paste your link and press Make clips.",
      chips: [["link", "Paste a link"], ["scissors", "Make clips", 1]]}];
 
   const root = document.createElement("div"); root.id = "tour";
@@ -1283,9 +1538,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
                      : `<button class="btn primary" data-act="golive"><span class="rdot"></span>${liveOn(c).length ? "Record live stream" : "Start recording"}</button>`;
   }
   if (S.view === "overview" || S.view === "library") {
-    const L = S.status.links || {};
-    act = (L.repo ? `<a class="btn" href="${esc(L.repo)}" target="_blank" rel="noopener" title="Star PeakCut on GitHub">${ic("github")}<span>Star<span class="long"> on GitHub</span></span></a>` : "")
-        + (L.follow ? `<a class="btn primary" href="${esc(L.follow)}" target="_blank" rel="noopener" title="Follow the maker of PeakCut on Instagram">${ic("instagram")}Follow me</a>` : "");
+    act = "";
   }
   const me = S.status.user;
   const kk = S.status.ai;
@@ -1361,21 +1614,29 @@ function setTab(t) {
 function drawAdd(variant) {
   const c = creator();
   $("#add").innerHTML = `<form class="composer ${variant === "hero" ? "big" : "compact"}" id="addform">
-    <div class="composer-input">${ic("link")}<input id="url" placeholder="Paste a YouTube, Twitch or Kick video link" autocomplete="off" aria-label="Video link"></div>
+    <div class="composer-input">${ic("link")}<input id="url" placeholder="Paste YouTube, Twitch or Kick video link (e.g. GTA 6 Walkthrough)" autocomplete="off" aria-label="Video link"></div>
     <div class="att" id="att"><div><div class="att-in" id="attIn"></div></div></div>
     <div class="composer-bar">
       <button type="button" class="chip" data-act="pickfile">${ic("up")}Upload video</button>
-      ${c ? "" : picker("o_creator", "File under creator", [{v:"", label:"No creator", icon:"user"}, ...S.creators.map(x => ({v:x.id, label:x.name, img:x.profile?.pic && x.profile.channel === x.channel ? avatarUrl(x) : ""}))], "")}
-      <button type="button" class="chip" data-act="toggleopts" aria-expanded="false">${ic("sliders")}Options</button>
-      <span class="grow"></span><span class="hint">or drop a video file here</span>
-      <button class="btn primary" id="goBtn">${ic("scissors")}Make clips</button>
+      ${c ? "" : picker("o_creator", "Creator credit", [{v:"", label:"No creator badge", icon:"user"}, ...S.creators.map(x => ({v:x.id, label:x.name, img:x.profile?.pic && x.profile.channel === x.channel ? avatarUrl(x) : ""}))], "")}
+      <button type="button" class="chip on" data-act="toggleopts" aria-expanded="true">${ic("sliders")}AI Clip Settings</button>
+      <span class="grow"></span><span class="hint">or drop video file here</span>
+      <button class="btn primary" id="goBtn">${ic("scissors")}Extract Viral Clips</button>
     </div>
-    <div class="composer-opts" inert><div class="og">
-      <div class="ob wide"><div class="ot">Clips</div><div class="nsteps">
-        ${stepper("o_max", "How many", c?.max_clips ?? 6, 1, 20, 1, "")}
+    <div class="composer-opts open" style="grid-template-rows:1fr;opacity:1"><div class="og" style="padding-bottom:12px">
+      <div class="ob wide"><div class="ot">Viral Moment Selection (10 to 30+ Clips)</div><div class="nsteps">
+        ${stepper("o_max", "Target Clips", c?.max_clips ?? 10, 1, 50, 1, "")}
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 60, 10, 180, 5, "s")}
-      </div></div>
+      </div>
+      <div class="clip-presets-bar">
+        <span style="font-size:11px;color:var(--dim);font-weight:600">Preset Count:</span>
+        <button type="button" class="clip-preset-btn" onclick="const i=$('#o_max');if(i){i.value=5;i.dispatchEvent(new Event('input',{bubbles:true}));}">Top 5</button>
+        <button type="button" class="clip-preset-btn active" onclick="const i=$('#o_max');if(i){i.value=10;i.dispatchEvent(new Event('input',{bubbles:true}));}">Top 10 (Recommended)</button>
+        <button type="button" class="clip-preset-btn" onclick="const i=$('#o_max');if(i){i.value=20;i.dispatchEvent(new Event('input',{bubbles:true}));}">Top 20</button>
+        <button type="button" class="clip-preset-btn" onclick="const i=$('#o_max');if(i){i.value=30;i.dispatchEvent(new Event('input',{bubbles:true}));}">Top 30</button>
+      </div>
+      </div>
       <div class="ob"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
         <label><input type="checkbox" id="o_captions" data-caption-toggle ${c?.captions === false ? "" : "checked"}>Generate captions</label></div>
         ${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce", c?.captions === false)}</div>

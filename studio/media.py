@@ -112,7 +112,7 @@ def _biggest(job_dir: Path, stem: str) -> Path:
                    key=lambda p: p.stat().st_size, reverse=True)
     if not files:
         raise RuntimeError("Download finished but no file was produced.")
-    return files[0]
+    return files[0].resolve()
 
 
 def info(url: str) -> dict:

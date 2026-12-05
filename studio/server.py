@@ -184,7 +184,7 @@ class Gate:
                 h += [(b"x-content-type-options", b"nosniff"), (b"x-frame-options", b"DENY"),
                       (b"referrer-policy", b"strict-origin-when-cross-origin"), (b"content-security-policy", CSP.encode()),
                       (b"permissions-policy", b"camera=(), microphone=(), geolocation=()")]
-                if config.HTTPS:
+                if config.HTTPS and (req.headers.get("x-forwarded-proto", "").lower() == "https" or not _local_host(req.headers.get("host", ""))):
                     h.append((b"strict-transport-security", b"max-age=31536000; includeSubDomains"))
                 if path.startswith("/api/"):
                     h.append((b"cache-control", b"no-store"))
@@ -279,19 +279,31 @@ def _from_here(req, must_say=False) -> bool:
     return urlparse(origin).netloc == (req.headers.get("host") or "").lower() or origin == config.PUBLIC_URL.lower()
 
 
-def _own_address(host: str) -> bool:
-    """Is this the address PeakCut is really reached by? A number (127.0.0.1, 192.168.1.20), "localhost", or the
-    host in PEAKCUT_PUBLIC_URL."""
+def _local_host(host: str) -> bool:
     import ipaddress
     name = host.strip().lower()
     name = name[1:name.index("]")] if name.startswith("[") and "]" in name else name.rsplit(":", 1)[0] if ":" in name else name
-    if name in ("localhost", urlparse(config.PUBLIC_URL).hostname or "") or name.endswith(".localhost"):
+    if name in ("localhost",) or name.endswith(".localhost"):
         return True
     try:
         ipaddress.ip_address(name)
         return True
     except ValueError:
         return False
+
+
+def _own_address(host: str) -> bool:
+    """Is this the address PeakCut is really reached by? A number (127.0.0.1, 192.168.1.20), "localhost", the
+    host in PEAKCUT_PUBLIC_URL, or an explicitly configured host in PEAKCUT_ALLOWED_HOSTS."""
+    name = host.strip().lower()
+    name = name[1:name.index("]")] if name.startswith("[") and "]" in name else name.rsplit(":", 1)[0] if ":" in name else name
+    allowed = {h.strip().lower() for h in (config.env("PEAKCUT_ALLOWED_HOSTS") or "").split(",") if h.strip()}
+    pub = urlparse(config.PUBLIC_URL).hostname or ""
+    if pub:
+        allowed.add(pub.lower())
+    if name in allowed:
+        return True
+    return _local_host(host)
 
 
 def _me(request: Request):
