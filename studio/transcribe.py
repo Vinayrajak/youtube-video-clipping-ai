@@ -184,6 +184,21 @@ def _take_now():
         raise
 
 
+def unload():
+    """Drop cached recognizer copies from RAM (used on memory-constrained servers after transcription finishes)."""
+    global _made
+    import gc
+    with _lock:
+        while True:
+            try:
+                rec = _free.get_nowait()
+                del rec
+                _made = max(0, _made - 1)
+            except queue.Empty:
+                break
+    gc.collect()
+
+
 def _recognizer():
     """Kept for callers that only need the model loaded (warm-up)."""
     rec = _take()

@@ -214,8 +214,18 @@ def _load_file(f: Path, uid: str):
     if job.get("source", {}).get("path"):
         job["source"]["path"] = _remap(job["source"]["path"], f.parent)
     if job.get("status") in ("queued", "running") and job.get("kind") != "live":
-        # Picked up again as soon as the server is back (jobs.start), from the last finished part of the transcript.
-        job.update(status="queued", stage="Picking up where it stopped", error=None, resume=True)
+        restarts = int(job.get("restarts") or 0) + 1
+        job["restarts"] = restarts
+        if restarts >= 2:
+            job.update(status="error", stage="Stopped", resume=False,
+                       error="Stopped after repeated server restarts (video exceeded server memory limit). Try a shorter range or fewer clips.")
+        else:
+            # Picked up again as soon as the server is back (jobs.start), from the last finished part of the transcript.
+            job.update(status="queued", stage="Picking up where it stopped", error=None, resume=True)
+        try:
+            save(job)
+        except OSError:
+            pass
     if job.get("status") == "live":
         job.update(status="done", stage="Recording paused by a server update", was_live=True)
     buffered = job.get("kind") == "live" and any((f.parent / "buffer").glob("*.ts"))
@@ -229,6 +239,8 @@ def _load_file(f: Path, uid: str):
                 job["recover"] = True
             elif job.get("resume"):
                 c["status"] = "queued"  # the video is being picked up again: this clip is made then
+            elif job.get("status") == "error":
+                c.update(status="error", error=job.get("error") or "Stopped after repeated server restarts.")
             elif job.get("kind") != "live" and (f.parent / "words.json").is_file():
                 c["status"] = "queued"  # a single clip being re-made: jobs.start() makes it again
                 job.setdefault("remake", []).append(c["id"])
@@ -475,7 +487,9 @@ def _english_part(job, clip):
     return [w for w in en if clip["start"] - 0.5 <= w["s"] <= clip["end"] + 0.5]
 
 
-LONG_VIDEO = 40 * 60   # above this, fetch only the pieces that become clips
+LONG_VIDEO = int(config.env("PEAKCUT_LONG_VIDEO_SEC", str(40 * 60)))   # above this, fetch only the pieces that become clips
+LOW_RAM = config.env("PEAKCUT_LOW_RAM", "0") == "1"
+RETRANSCRIBE_YT = config.env("PEAKCUT_RETRANSCRIBE_YT", "0" if LOW_RAM else "1") == "1"
 PAD = 8                # seconds kept either side of a fetched piece, so clips can be re-trimmed
 
 
@@ -662,7 +676,7 @@ def _run_job(job):
         began[clip["id"]] = time.time()
         if src["type"] == "url" and (pieces or not whole_video()):
             _fetch_piece(job, clip, audio)
-        if clip["status"] != "error" and clip.get("captions", True) and yt and yt[1].lower().startswith("en"):
+        if clip["status"] != "error" and clip.get("captions", True) and RETRANSCRIBE_YT and yt and yt[1].lower().startswith("en"):
             # The clip was found with YouTube's transcript. What is shown on screen comes from our own model,
             # run on just this clip: full punctuation, nothing blanked out, timings to the word.
             a0, b0 = max(lo, int((clip["start"] - 1.5) * 16000)), min(hi, int((clip["end"] + 1.5) * 16000))
@@ -677,8 +691,9 @@ def _run_job(job):
             render_one(job, clip, words_now)
 
     cpus = os.cpu_count() or 4
-    renders = ThreadPoolExecutor(2 if cpus < 8 else min(6, cpus // 6))  # more clips made at once on a bigger machine
-    futures = []
+    n_renders = int(config.env("PEAKCUT_RENDER_WORKERS") or (1 if LOW_RAM else (2 if cpus < 8 else min(6, cpus // 6))))
+    renders = ThreadPoolExecutor(max(1, n_renders))  # more clips made at once on a bigger machine
+    futures, deferred = [], []
     step = BLOCK * 16000 if span > PROGRESSIVE_FROM else hi - lo
     blocks = [(x, min(hi, x + step)) for x in range(lo, hi, step)] or [(lo, hi)]
     words, tokens, model = [], 0, None
@@ -706,11 +721,14 @@ def _run_job(job):
         for c in job["clips"]:            # clips found before the restart that were not finished yet
             if c.get("status") not in ("done", "error"):
                 c["status"] = "queued"
-                futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
+                if LOW_RAM and not yt:
+                    deferred.append((c, list(words)))
+                else:
+                    futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
         save(job)
     # The transcript of the next part is written while the AI is still reading this one (the AI is a wait on the
     # network, the transcript is work on this machine), so neither waits for the other.
-    ahead = ThreadPoolExecutor(2, thread_name_prefix="ahead")
+    ahead = ThreadPoolExecutor(1 if LOW_RAM else 2, thread_name_prefix="ahead")
     heard, now_on = {}, [done_blocks]
 
     def hear(i):
@@ -781,10 +799,17 @@ def _run_job(job):
             if face:
                 c["facecam"] = face
             job["clips"].append(c)
-            futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
+            if LOW_RAM and not yt:
+                deferred.append((c, list(words)))
+            else:
+                futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
         job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
         job["done_blocks"] = bi + 1       # a restart from here on carries on with the next part
         save(job)
+    if LOW_RAM:
+        transcribe.unload()
+    for c, w_copy in deferred:
+        futures.append((renders.submit(ctx.bind(make), c, w_copy), c))
     if futures:
         _set(job, stage="Finishing the clips", progress=max(job["progress"], 0.92))
     _wait_for_clips(job, futures, began, renders._max_workers)
@@ -801,7 +826,7 @@ def _run_job(job):
     job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:],
                  "note": "The AI was unavailable, so clips were picked by loudness only." if clips and not model else ""}
     stage = "Done" if clips else "Done, but nothing clip-worthy was found"
-    _set(job, status="done", stage=stage, progress=1.0, took=round(time.time() - t0))
+    _set(job, status="done", stage=stage, progress=1.0, took=round(time.time() - t0), restarts=0)
     try:
         from . import notices
         name = job.get("title") or job["source"].get("name") or "your video"
